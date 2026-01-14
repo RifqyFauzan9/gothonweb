@@ -1,0 +1,77 @@
+{% extends "layout.html" %}
+{% block content %}
+<h1>Gothon Duel</h1>
+
+<div class="pill">Round: {{ state.round }}</div>
+<div class="pill">HP You: {{ state.user_hp }}/{{ max_hp }} | Stamina: {{ state.user_stamina }}/{{ max_stamina }} |
+    Heals: {{ state.heals_left }}/{{ max_heals }}</div>
+<div class="pill">HP Gothon: {{ state.gothon_hp }}/{{ gothon_max }}</div>
+{% if danger %}
+<div class="pill" style="color:#ff6b6b">⚠️ DANGER! Breath ragged; vision blurs.</div>
+{% endif %}
+
+<div class="description" id="battle-log"></div>
+
+{% if result == 'victory' %}
+<div class="pill" style="color:#7cf4a2">Victory! The Gothon collapses in a bloom of light.</div>
+<p><a href="/game">Continue</a></p>
+{% elif result == 'defeat' %}
+<div class="pill" style="color:#ff6b6b">You fall—the chamber closes in.</div>
+<p><a href="/game">Return</a></p>
+{% else %}
+<form method="POST" id="battle-form" class="is-hidden">
+    <input type="hidden" name="action" id="battle-action" value="">
+    <div class="input-row" style="flex-wrap:wrap; gap:8px;">
+        <button type="button" data-action="attack" class="chip"
+            style="background:rgba(100,210,255,0.18); border-color:rgba(100,210,255,0.4); color:#64d2ff; cursor:pointer;">Attack</button>
+        <button type="button" data-action="defend" class="chip"
+            style="background:rgba(255,255,255,0.08); border-color:rgba(255,255,255,0.18); color:#e9eef7; cursor:pointer;">Defend</button>
+        <button type="button" data-action="heal" class="chip"
+            style="background:rgba(124,244,162,0.18); border-color:rgba(124,244,162,0.4); color:#7cf4a2; cursor:pointer;"
+            {% if state.heals_left <=0 %}disabled{% endif %}>Heal</button>
+    </div>
+</form>
+{% endif %}
+
+<script>
+    (() => {
+        const logEl = document.getElementById('battle-log');
+        const formEl = document.getElementById('battle-form');
+        const actionInput = document.getElementById('battle-action');
+        const cardEl = document.querySelector('.card');
+        const fullText = {{ log_text| tojson
+    }};
+    const typingSpeed = 24;
+    let idx = 0;
+
+    const typeNext = () => {
+        if (idx <= fullText.length) {
+            logEl.textContent = fullText.slice(0, idx);
+            idx += 1;
+            setTimeout(typeNext, typingSpeed);
+        } else {
+            if (formEl) {
+                formEl.classList.remove('is-hidden');
+                formEl.classList.add('fade-in-up');
+            }
+        }
+    };
+
+    setTimeout(typeNext, 160);
+
+    if (formEl && cardEl) {
+        const buttons = formEl.querySelectorAll('button[data-action]');
+        buttons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (logEl.textContent !== fullText) return;
+                actionInput.value = btn.dataset.action;
+                cardEl.classList.add('card-exit');
+                cardEl.addEventListener('animationend', () => {
+                    formEl.submit();
+                }, { once: true });
+            });
+        });
+    }
+}) ();
+</script>
+{% endblock %}

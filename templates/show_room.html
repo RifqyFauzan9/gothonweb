@@ -1,0 +1,88 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<h1>{{ room.name }}</h1>
+
+<div class="description" id="description"></div>
+
+{% if choices %}
+<div class="pill is-hidden" id="choices">Try: {% for choice in choices %}<span class="chip">{{ choice }}</span>{% endfor
+    %}</div>
+{% endif %}
+
+{% if room.name.lower() == "death" or room.name == "The End" %}
+{% if room.name == "The End" %}
+<div class="victory-anim">
+    <strong>Final Triumph:</strong> Time slows; your blade cuts through the crimson haze. The Gothon collapses in a
+    blinding bloom—metal groans, alarms die, and white light floods the corridor. You stand steady as the ship rights
+    itself.
+</div>
+{% endif %}
+<p><a href="/">Play Again</a></p>
+{% else %}
+<form action="/game" method="POST" id="action-form" class="is-hidden">
+    <div class="input-row">
+        <input type="text" name="action" placeholder="Type your move (e.g. tell a joke)" autocomplete="off" required>
+        <input type="submit" value="Go">
+    </div>
+</form>
+{% endif %}
+
+<script>
+    (() => {
+        const descriptionEl = document.getElementById('description');
+        const choicesEl = document.getElementById('choices');
+        const formEl = document.getElementById('action-form');
+        const cardEl = document.querySelector('.card');
+        const fullText = {{ room.description| tojson
+    }};
+
+    const typingSpeed = 26; // ms per character for smooth pace
+    let index = 0;
+
+    descriptionEl.textContent = '';
+
+    const typeNext = () => {
+        if (index <= fullText.length) {
+            descriptionEl.textContent = fullText.slice(0, index);
+            index += 1;
+            setTimeout(typeNext, typingSpeed);
+        } else {
+            revealActions();
+        }
+    };
+
+    const revealActions = () => {
+        if (choicesEl) {
+            choicesEl.classList.remove('is-hidden');
+            choicesEl.classList.add('fade-in-up');
+        }
+        if (formEl) {
+            formEl.classList.remove('is-hidden');
+            formEl.classList.add('fade-in-up');
+        }
+    };
+
+    // Start typing after a brief settle to allow card enter animation
+    setTimeout(typeNext, 180);
+
+    if (formEl && cardEl) {
+        formEl.addEventListener('submit', (e) => {
+            // Gate interaction until typing finished
+            if (descriptionEl.textContent !== fullText) {
+                e.preventDefault();
+                return;
+            }
+
+            e.preventDefault();
+            cardEl.classList.add('card-exit');
+            cardEl.addEventListener('animationend', () => {
+                formEl.submit();
+            }, { once: true });
+        });
+    }
+    }) ();
+</script>
+
+{% endblock %}

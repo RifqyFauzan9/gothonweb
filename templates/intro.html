@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gothon from Planet Percal #25</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0b1021;
+            --text: #e9eef7;
+            --muted: #97a0b5;
+            --accent: #64d2ff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at 20% 20%, #1a2038 0, #0b1021 45%),
+                radial-gradient(circle at 80% 0%, #14314f 0, #0b1021 40%);
+            color: var(--text);
+            font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+            overflow: hidden;
+            padding: 24px;
+        }
+
+        .frame {
+            width: min(820px, 100%);
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+            align-items: center;
+        }
+
+        .title {
+            font-size: clamp(40px, 9vw, 72px);
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-align: center;
+            transition: opacity 360ms ease, transform 360ms ease;
+            will-change: transform, opacity;
+            animation: titleIn 620ms ease 120ms both;
+        }
+
+        .title.fade-out {
+            opacity: 0;
+            transform: translateY(-24px);
+        }
+
+        .prologue {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 22px 22px 16px;
+            color: var(--muted);
+            line-height: 1.7;
+            backdrop-filter: blur(3px);
+            opacity: 0;
+            transform: translateY(12px);
+            animation: fadeUp 620ms ease 320ms forwards;
+            font-size: clamp(17px, 2.4vw, 19px);
+            min-height: 120px;
+        }
+
+        .prologue strong {
+            color: var(--text);
+        }
+
+        .cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 22px;
+            border-radius: 12px;
+            border: 1px solid rgba(100, 210, 255, 0.35);
+            background: linear-gradient(135deg, rgba(100, 210, 255, 0.16), rgba(124, 244, 162, 0.16));
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 700;
+            opacity: 0;
+            transform: translateY(10px);
+            cursor: pointer;
+            pointer-events: none;
+        }
+
+        .cta.show {
+            animation: fadeUp 520ms ease forwards;
+            pointer-events: auto;
+        }
+
+        .cta:hover {
+            filter: brightness(1.05);
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes titleIn {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="frame">
+        <div class="title" id="title">Gothon from Planet Percal #25</div>
+        <div class="prologue" id="prologue"
+            data-text="A Gothon strike team has breached the frigate. Your mission: slip through the Central Corridor, secure the neutron bomb in the Armory, plant it on the Bridge, and escape by pod before the ship jumps. Alarms howl, hull lights flicker crimson—every second counts.">
+        </div>
+        <a class="cta" href="/game" id="cta">Next →</a>
+    </div>
+    <script>
+        const prologueEl = document.getElementById('prologue');
+        const titleEl = document.getElementById('title');
+        const ctaEl = document.getElementById('cta');
+        const fullText = prologueEl.dataset.text;
+        let idx = 0;
+        const typingSpeed = 24;
+        let ctaShown = false;
+
+        const typeNext = () => {
+            if (idx <= fullText.length) {
+                prologueEl.textContent = fullText.slice(0, idx);
+                idx += 1;
+                setTimeout(typeNext, typingSpeed);
+            } else if (!ctaShown) {
+                ctaShown = true;
+                ctaEl.classList.add('show');
+            }
+        };
+
+        setTimeout(typeNext, 420);
+
+        ctaEl.addEventListener('click', (e) => {
+            e.preventDefault();
+            titleEl.classList.add('fade-out');
+            setTimeout(() => {
+                window.location.href = '/game';
+            }, 360);
+        });
+    </script>
+</body>
+
+</html>
